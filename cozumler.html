@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Çözümler — Usulio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&family=Quicksand:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1320;--bg-2:#0e1a2b;--surface:#111f33;
+    --line:rgba(255,255,255,0.09);--ink:#eef3fb;--muted:#93a4bd;
+    --faint:#5d6f8a;--accent:#3d7dff;--accent-soft:rgba(61,125,255,0.14);
+    --warn:#ffb02e;--maxw:1240px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:'Hanken Grotesk',system-ui,sans-serif;
+    font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 40px}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3,h4{font-family:'Archivo',sans-serif;font-weight:800;letter-spacing:-0.025em;line-height:1.05}
+  .eyebrow{font-family:'Space Mono',monospace;font-size:12.5px;letter-spacing:0.22em;
+    text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--accent);display:inline-block}
+
+  /* nav */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+    background:rgba(10,19,32,0.72);border-bottom:1px solid transparent;transition:border-color .3s}
+  header.scrolled{border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:74px}
+  .brand{display:inline-flex;align-items:center;gap:10px;font-family:'Quicksand',sans-serif;font-weight:700;
+    font-size:25px;letter-spacing:-0.01em;color:var(--ink);text-transform:lowercase;line-height:1}
+  .brand svg{height:32px;width:auto}
+  .navlinks{display:flex;gap:34px;align-items:center}
+  .navlinks a{font-size:15px;color:var(--muted);font-weight:500;transition:color .2s}
+  .navlinks a:hover{color:var(--ink)}
+  .nav-dropdown{position:relative}
+  .nav-dropdown-trigger{display:inline-flex;align-items:center;gap:2px}
+  .nav-dropdown-label{font-size:15px;color:var(--muted);font-weight:500;transition:color .2s}
+  .nav-dropdown-label:hover{color:var(--ink)}
+  .nav-dropdown-label.active-nav{color:var(--accent)}
+  .nav-dropdown-arrow{background:none;border:none;cursor:pointer;display:flex;align-items:center;
+    padding:4px 3px;color:var(--muted);transition:color .2s}
+  .nav-dropdown-arrow:hover,.nav-dropdown.open .nav-dropdown-arrow{color:var(--ink)}
+  .nav-dropdown-arrow svg{transition:transform .2s}
+  .nav-dropdown.open .nav-dropdown-arrow svg{transform:rotate(180deg)}
+  .dropdown-menu{position:absolute;top:calc(100% + 14px);left:50%;
+    background:#0e1e33;border:1px solid rgba(255,255,255,.1);border-radius:14px;
+    padding:8px;min-width:240px;
+    opacity:0;pointer-events:none;transform:translateX(-50%) translateY(-6px);
+    transition:opacity .2s,transform .2s;z-index:200}
+  .nav-dropdown.open .dropdown-menu{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  .dropdown-menu a{display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:9px;
+    font-size:14px;color:var(--muted);font-weight:500;transition:background .15s,color .15s}
+  .dropdown-menu a:hover,.dropdown-menu a.active-item{background:rgba(61,125,255,.1);color:var(--ink)}
+  .dropdown-menu a .dm-icon{width:30px;height:30px;border-radius:8px;background:var(--accent-soft);
+    border:1px solid rgba(61,125,255,.2);display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;font-size:14px}
+  /* mega menu — Çözümler */
+  .mega-menu{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) translateY(-6px);
+    background:#0e1e33;border:1px solid rgba(255,255,255,.1);border-radius:16px;
+    padding:24px;width:680px;
+    opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:200}
+  .nav-dropdown.open .mega-menu{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  .mega-cols{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .mega-col{padding:0 16px}
+  .mega-col:first-child{padding-left:0;border-right:1px solid rgba(255,255,255,.07)}
+  .mega-col:last-child{padding-right:0}
+  .mega-col-head{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:10px;padding:0 8px}
+  .mega-item{display:flex;align-items:flex-start;gap:10px;padding:9px 8px;border-radius:10px;
+    cursor:pointer;transition:background .15s;text-decoration:none}
+  .mega-item:hover{background:rgba(61,125,255,.09)}
+  .mega-item:hover .mega-item-title{color:var(--ink)}
+  .mega-icon{width:34px;height:34px;border-radius:9px;background:var(--accent-soft);
+    border:1px solid rgba(61,125,255,.2);display:flex;align-items:center;justify-content:center;
+    font-size:15px;flex-shrink:0;margin-top:1px}
+  .mega-item-body{flex:1;min-width:0}
+  .mega-item-title{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.2;
+    transition:color .15s;display:block}
+  .mega-item-desc{font-size:11.5px;color:var(--faint);line-height:1.45;margin-top:2px;display:block}
+  .mega-sector{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;
+    font-size:13px;font-weight:500;color:var(--muted);transition:background .15s,color .15s;text-decoration:none}
+  .mega-sector:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+  .mega-sector-dot{width:6px;height:6px;border-radius:50%;background:var(--faint);flex-shrink:0}
+  .nav-cta{display:flex;gap:14px;align-items:center}
+  .btn{font-family:'Hanken Grotesk';font-weight:600;font-size:15px;border-radius:9px;
+    padding:11px 20px;cursor:pointer;border:1px solid transparent;transition:all .2s;
+    display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+  .btn-ghost{color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 30px rgba(61,125,255,.35)}
+  .btn-primary:hover{background:#5189ff;transform:translateY(-1px);box-shadow:0 12px 36px rgba(61,125,255,.5)}
+  .btn-lg{padding:15px 28px;font-size:16.5px;border-radius:11px}
+
+  /* hero */
+  .page-hero{position:relative;padding:96px 0 80px;overflow:hidden;text-align:center}
+  .hero-glow{position:absolute;top:-180px;left:50%;transform:translateX(-50%);
+    width:900px;height:600px;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(61,125,255,.18),transparent 62%);
+    filter:blur(20px);pointer-events:none}
+  .grid-fade{position:absolute;inset:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);
+    opacity:.4;pointer-events:none}
+  .page-hero-inner{position:relative;max-width:760px;margin:0 auto}
+  .page-hero h1{font-size:clamp(32px,5vw,60px);margin:20px 0 0}
+  .page-hero p.lead{font-size:18px;color:var(--muted);margin:24px auto 0;line-height:1.65;max-width:600px}
+  .hero-actions{display:flex;gap:14px;margin-top:40px;justify-content:center;flex-wrap:wrap}
+  .hero-badge{display:inline-block;font-family:'Space Mono',monospace;font-size:10px;
+    letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:20px;
+    background:rgba(61,125,255,.18);border:1px solid rgba(61,125,255,.4);color:var(--accent)}
+
+  /* sections */
+  .sec{padding:90px 0}
+  .sec-alt{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .sec-head{margin-bottom:56px}
+  .sec-head h2{font-size:clamp(26px,3.2vw,42px);margin-top:14px}
+  .sec-head p{color:var(--muted);font-size:17px;margin-top:14px;max-width:600px;line-height:1.65}
+
+  /* problem cards */
+  .prob-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .prob-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:28px 24px;display:flex;flex-direction:column;gap:14px;
+    transition:border-color .2s,transform .2s}
+  .prob-card:hover{border-color:rgba(255,176,46,.35);transform:translateY(-3px)}
+  .prob-icon{width:48px;height:48px;border-radius:13px;background:rgba(255,176,46,.1);
+    border:1px solid rgba(255,176,46,.25);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .prob-card h3{font-size:16.5px;margin:0;color:var(--ink)}
+  .prob-card p{font-size:14px;color:var(--muted);line-height:1.6;margin:0}
+
+  /* solution split sections */
+  .sol-section{padding:90px 0;border-bottom:1px solid var(--line)}
+  .sol-section:last-child{border-bottom:none}
+  .sol-split{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+  .sol-split.rev{direction:rtl}
+  .sol-split.rev>*{direction:ltr}
+  .sol-text{}
+  .sol-num{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:18px;display:block}
+  .sol-text h2{font-size:clamp(24px,2.8vw,36px);margin:14px 0 0}
+  .sol-text .lead{font-size:16px;color:var(--muted);margin:18px 0 0;line-height:1.7}
+  .sol-features{display:flex;flex-direction:column;gap:10px;margin-top:28px}
+  .sol-feat{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--muted)}
+  .sol-feat::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0}
+  .sol-cta{margin-top:32px;display:inline-flex;align-items:center;gap:8px;
+    font-size:14px;font-weight:600;color:var(--accent);transition:gap .2s}
+  .sol-cta:hover{gap:13px}
+  .sol-cta svg{flex-shrink:0}
+
+  /* screen mockup */
+  .sol-screen{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#08111e;
+    box-shadow:0 24px 64px -16px rgba(0,0,0,.7)}
+  .sc-chrome{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#0c1828;border-bottom:1px solid var(--line)}
+  .sc-dots{display:flex;gap:5px}
+  .sc-dots i{width:8px;height:8px;border-radius:50%;display:block}
+  .sc-dots i:nth-child(1){background:#ff5f57}
+  .sc-dots i:nth-child(2){background:#febc2e}
+  .sc-dots i:nth-child(3){background:#28c840}
+  .sc-title{font-family:'Space Mono',monospace;font-size:10px;color:var(--faint);margin-left:8px}
+  .sc-body{padding:16px;display:flex;flex-direction:column;gap:10px;min-height:260px}
+  .sc-row{display:flex;gap:10px}
+  .sc-sidebar{width:120px;flex-shrink:0;display:flex;flex-direction:column;gap:4px}
+  .sc-sb-item{font-size:10px;color:var(--muted);padding:7px 10px;border-radius:7px;
+    display:flex;align-items:center;gap:6px;cursor:pointer}
+  .sc-sb-item.sel{background:rgba(61,125,255,.12);color:var(--accent)}
+  .sc-main{flex:1;display:flex;flex-direction:column;gap:8px}
+  .sc-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+  .sc-step{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;
+    background:rgba(255,255,255,.03);border:1px solid var(--line)}
+  .sc-step.active{background:rgba(61,125,255,.09);border-color:rgba(61,125,255,.35)}
+  .sc-step.done{opacity:.55}
+  .sc-snum{font-family:'Space Mono',monospace;font-size:9px;color:var(--accent);width:18px;flex-shrink:0}
+  .sc-stxt{font-size:10px;font-weight:600;color:var(--ink);flex:1}
+  .sc-stag{font-size:9px;padding:2px 7px;border-radius:10px;flex-shrink:0}
+  .sc-stag.warn{background:rgba(255,176,46,.12);color:#ffb02e;border:1px solid rgba(255,176,46,.3)}
+  .sc-stag.ok{background:rgba(63,208,137,.1);color:#3fd089;border:1px solid rgba(63,208,137,.25)}
+  .sc-stag.blue{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(61,125,255,.3)}
+  .sc-badge-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+  .sc-badge{font-size:9.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.04)}
+  .sc-chart{height:60px;display:flex;align-items:flex-end;gap:5px;padding-top:8px}
+  .sc-bar{border-radius:4px 4px 0 0;flex:1;background:var(--accent-soft);border:1px solid rgba(61,125,255,.25);transition:height .3s}
+  .sc-bar.hi{background:rgba(61,125,255,.35);border-color:rgba(61,125,255,.5)}
+  .sc-user-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+  .sc-avatar{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);border:1px solid rgba(61,125,255,.3);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+  .sc-uinfo{flex:1}
+  .sc-uname{font-size:10.5px;font-weight:600;color:var(--ink)}
+  .sc-urole{font-size:9px;color:var(--faint)}
+  .sc-prog{width:60px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+  .sc-prog-fill{height:100%;border-radius:3px;background:var(--accent)}
+
+  /* solution cards (kept for mega-menu page cards) */
+  .sol-tag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.06em;
+    padding:3px 9px;border-radius:20px;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);color:var(--faint)}
+
+  /* sector cards */
+  .sector-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .sector-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:24px 22px;display:flex;flex-direction:column;gap:12px;
+    transition:border-color .2s,transform .2s;cursor:pointer}
+  .sector-card:hover{border-color:rgba(61,125,255,.4);transform:translateY(-3px)}
+  .sector-card-icon{font-size:28px}
+  .sector-card h4{font-size:15.5px;margin:0}
+  .sector-card p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+
+  /* stats strip */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .stat-cell{padding:36px 32px;text-align:center;border-right:1px solid var(--line)}
+  .stat-cell:last-child{border-right:none}
+  .stat-num{font-family:'Archivo',sans-serif;font-size:42px;font-weight:900;
+    letter-spacing:-0.03em;color:var(--ink)}
+  .stat-num span{color:var(--accent)}
+  .stat-label{font-size:13.5px;color:var(--muted);margin-top:6px}
+
+  /* how it works */
+  .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative}
+  .how-grid::before{content:'';position:absolute;top:36px;left:calc(16.67% + 24px);right:calc(16.67% + 24px);
+    height:1px;background:linear-gradient(90deg,var(--accent),rgba(61,125,255,.3),var(--accent));opacity:.35}
+  .how-step{text-align:center;padding:0 24px}
+  .how-num{width:72px;height:72px;border-radius:50%;border:1px solid rgba(61,125,255,.4);
+    background:var(--accent-soft);display:flex;align-items:center;justify-content:center;
+    margin:0 auto 24px;font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--accent)}
+  .how-step h4{font-size:17px;margin-bottom:10px}
+  .how-step p{font-size:14px;color:var(--muted);line-height:1.6}
+
+  /* cta strip */
+  .cta-strip{padding:90px 0;text-align:center}
+  .cta-card{position:relative;background:linear-gradient(135deg,rgba(61,125,255,.12),rgba(61,125,255,.04));
+    border:1px solid rgba(61,125,255,.28);border-radius:24px;padding:72px 40px;overflow:hidden}
+  .cta-card h2{font-size:clamp(26px,3.5vw,44px);margin-bottom:16px}
+  .cta-card p{color:var(--muted);max-width:520px;margin:0 auto 32px;font-size:17px;line-height:1.65}
+  .cta-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.3,1),transform .7s cubic-bezier(.2,.7,.3,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:40px 0;text-align:center}
+  footer p{font-size:13px;color:var(--faint)}
+
+  @media(max-width:1024px){
+    .prob-grid{grid-template-columns:repeat(2,1fr)}
+    .sol-split{gap:48px}
+    .sector-grid{grid-template-columns:repeat(2,1fr)}
+    .stats-row{grid-template-columns:repeat(2,1fr)}
+    .stats-row .stat-cell:nth-child(2){border-right:none}
+    .stats-row .stat-cell:nth-child(3){border-top:1px solid var(--line)}
+    .stats-row .stat-cell:nth-child(4){border-top:1px solid var(--line);border-right:none}
+  }
+  @media(max-width:900px){
+    .navlinks{display:none}
+    .prob-grid{grid-template-columns:1fr}
+    .sol-split{grid-template-columns:1fr;gap:40px}
+    .sol-split.rev{direction:ltr}
+    .sector-grid{grid-template-columns:1fr 1fr}
+    .how-grid{grid-template-columns:1fr;gap:40px}
+    .how-grid::before{display:none}
+    .wrap{padding:0 24px}
+  }
+  @media(max-width:560px){
+    .sector-grid{grid-template-columns:1fr}
+    .stats-row{grid-template-columns:1fr}
+    .stats-row .stat-cell{border-right:none;border-top:1px solid var(--line)}
+    .stats-row .stat-cell:first-child{border-top:none}
+  }
+
+  /* modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(5,10,20,.82);backdrop-filter:blur(6px);
+    z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px;
+    opacity:0;pointer-events:none;transition:opacity .3s}
+  .modal-overlay.open{opacity:1;pointer-events:auto}
+  .modal-box{background:#0e1e33;border:1px solid rgba(255,255,255,.1);border-radius:22px;
+    width:100%;max-width:820px;max-height:90vh;overflow-y:auto;position:relative;
+    transform:translateY(20px);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+  .modal-overlay.open .modal-box{transform:none}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:32px 36px 0}
+  .modal-head h3{font-family:'Archivo';font-size:22px;font-weight:800;margin-bottom:4px}
+  .modal-head p{color:var(--muted);font-size:15px}
+  .modal-close{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--muted);
+    width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:14px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;transition:all .2s}
+  .modal-close:hover{background:rgba(255,255,255,.14);color:var(--ink)}
+  .modal-body{padding:28px 36px 36px}
+  .form-section-label{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--accent);margin:24px 0 14px;display:block}
+  .form-section-label:first-child{margin-top:0}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .form-group{display:flex;flex-direction:column;gap:7px}
+  .form-group label{font-size:13.5px;font-weight:600;color:var(--muted)}
+  .req{color:var(--accent)}
+  .form-group input,.form-group select,.form-group textarea{
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+    border-radius:9px;padding:11px 14px;font-family:'Hanken Grotesk';font-size:14.5px;
+    color:var(--ink);outline:none;transition:border-color .2s;resize:vertical}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+    border-color:rgba(61,125,255,.55);background:rgba(61,125,255,.06)}
+  .form-group select option{background:#0e1e33}
+  .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+  .check-item{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted);
+    cursor:pointer;padding:10px 12px;border-radius:9px;border:1px solid var(--line);transition:background .15s,border-color .15s}
+  .check-item:hover{background:rgba(61,125,255,.07);border-color:rgba(61,125,255,.3)}
+  .check-item input{accent-color:var(--accent);width:15px;height:15px;flex-shrink:0}
+  .btn-submit{width:100%;margin-top:24px;padding:15px;border-radius:11px;border:none;
+    background:var(--accent);color:#fff;font-family:'Hanken Grotesk';font-weight:700;
+    font-size:16px;cursor:pointer;transition:all .2s;box-shadow:0 8px 28px rgba(61,125,255,.35)}
+  .btn-submit:hover{background:#5189ff;transform:translateY(-1px)}
+  .modal-success{display:none;padding:52px 36px 48px;text-align:center}
+  .modal-success.show{display:block}
+  .success-icon{width:72px;height:72px;border-radius:50%;background:rgba(26,122,74,.15);
+    border:1px solid rgba(26,200,100,.25);display:flex;align-items:center;justify-content:center;margin:0 auto 28px}
+  .modal-success h3{font-size:28px;margin-bottom:12px}
+  .modal-success .sub{color:var(--muted);font-size:16px;max-width:400px;margin:0 auto 28px;line-height:1.6}
+  .calendly-divider{font-size:13px;color:var(--faint);margin-bottom:18px}
+  .btn-calendly{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:11px;
+    border:1px solid rgba(61,125,255,.4);background:rgba(61,125,255,.08);color:var(--accent);
+    font-family:'Hanken Grotesk';font-weight:600;font-size:15px;cursor:pointer;transition:all .2s}
+  .btn-calendly:hover{background:rgba(61,125,255,.18)}
+  .skip-link{margin-top:16px;display:block;color:var(--faint);font-size:13px;cursor:pointer;transition:color .2s}
+  .skip-link:hover{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 160 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="usulio">
+        <text x="0" y="38" font-family="'Hanken Grotesk','Archivo',system-ui,sans-serif" font-weight="700" font-size="42" fill="#ffffff" letter-spacing="-1">usulio</text>
+      </svg>
+    </a>
+    <nav class="navlinks">
+      <div class="nav-dropdown" id="productDropdown">
+        <div class="nav-dropdown-trigger">
+          <a href="urunler.html" class="nav-dropdown-label">Ürün</a>
+          <button class="nav-dropdown-arrow" onclick="toggleDropdown()" aria-expanded="false" aria-controls="productMenu" aria-label="Ürün menüsünü aç">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="dropdown-menu" id="productMenu" role="menu">
+          <a href="talimat-yonetimi.html"><span class="dm-icon">📋</span>Talimat Yönetimi</a>
+          <a href="mobil-uygulama.html"><span class="dm-icon">📱</span>Mobil Uygulama</a>
+          <a href="ar-talimatlar.html"><span class="dm-icon">🥽</span>AR Destekli Talimatlar</a>
+          <a href="onay-surecleri.html"><span class="dm-icon">✅</span>Onay Süreçleri</a>
+          <a href="revizyon-yonetimi.html"><span class="dm-icon">🔄</span>Revizyon Yönetimi</a>
+          <a href="egitim-yonetimi.html"><span class="dm-icon">🎓</span>Eğitim Yönetimi</a>
+          <a href="urunler.html#guvenlik"><span class="dm-icon">🛡️</span>Güvenlik Yönetimi</a>
+          <a href="dashboard-analitik.html"><span class="dm-icon">📊</span>Dashboard & Analitik</a>
+          <a href="uretim-hiyerarsisi.html"><span class="dm-icon">🏢</span>Üretim Hiyerarşisi</a>
+          <a href="yonetim-yetkilendirme.html"><span class="dm-icon">🔐</span>Yönetim & Yetkilendirme</a>
+        </div>
+      </div>
+      <div class="nav-dropdown" id="solutionsDropdown">
+        <div class="nav-dropdown-trigger">
+          <a href="cozumler.html" class="nav-dropdown-label active-nav">Çözümler</a>
+          <button class="nav-dropdown-arrow" onclick="toggleSolutions()" aria-expanded="false" aria-controls="solutionsMenu" aria-label="Çözümler menüsünü aç">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="mega-menu" id="solutionsMenu" role="menu">
+          <div class="mega-cols">
+            <div class="mega-col">
+              <div class="mega-col-head">Kullanım Alanları</div>
+              <a class="mega-item" href="#kullanim-alanlari"><div class="mega-icon">⚙️</div><div class="mega-item-body"><span class="mega-item-title">Operasyon Yönetimi</span><span class="mega-item-desc">Standart operasyonları dijitalleştirin</span></div></a>
+              <a class="mega-item" href="#kullanim-alanlari"><div class="mega-icon">🏭</div><div class="mega-item-body"><span class="mega-item-title">Üretim Operasyonları</span><span class="mega-item-desc">Hat bazlı standart çalışma yöntemleri</span></div></a>
+              <a class="mega-item" href="#kullanim-alanlari"><div class="mega-icon">✅</div><div class="mega-item-body"><span class="mega-item-title">Kalite Yönetimi</span><span class="mega-item-desc">Kalite standartlarının sahada uygulanması</span></div></a>
+              <a class="mega-item" href="#kullanim-alanlari"><div class="mega-icon">🛡️</div><div class="mega-item-body"><span class="mega-item-title">İş Sağlığı ve Güvenliği</span><span class="mega-item-desc">Güvenlik gereksinimlerini talimatlarla entegre edin</span></div></a>
+              <a class="mega-item" href="#kullanim-alanlari"><div class="mega-icon">🎓</div><div class="mega-item-body"><span class="mega-item-title">Eğitim Yönetimi</span><span class="mega-item-desc">Talimatları eğitim süreçleriyle ilişkilendirin</span></div></a>
+              <a class="mega-item" href="#kullanim-alanlari"><div class="mega-icon">🔧</div><div class="mega-item-body"><span class="mega-item-title">Bakım Operasyonları</span><span class="mega-item-desc">Bakım prosedürlerini standartlaştırın</span></div></a>
+            </div>
+            <div class="mega-col">
+              <div class="mega-col-head">Sektörler</div>
+              <a class="mega-sector" href="#sektorler"><span class="mega-sector-dot"></span>Üretim</a>
+              <a class="mega-sector" href="#sektorler"><span class="mega-sector-dot"></span>Enerji ve Dağıtım</a>
+              <a class="mega-sector" href="#sektorler"><span class="mega-sector-dot"></span>Otomotiv</a>
+              <a class="mega-sector" href="#sektorler"><span class="mega-sector-dot"></span>Gıda ve İçecek</a>
+              <a class="mega-sector" href="#sektorler"><span class="mega-sector-dot"></span>İlaç ve Kimya</a>
+              <a class="mega-sector" href="#sektorler"><span class="mega-sector-dot"></span>Metal ve Ağır Sanayi</a>
+              <a class="mega-sector" href="#sektorler"><span class="mega-sector-dot"></span>Elektronik Üretimi</a>
+              <a class="mega-sector" href="#sektorler"><span class="mega-sector-dot"></span>Lojistik ve Depolama</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="kaynaklar.html">Kaynaklar</a>
+      <a href="#">Fiyatlandırma</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="https://app.usulio.com/auth/login" target="_blank" rel="noopener">Giriş yap</a>
+      <button class="btn btn-primary" onclick="openDemoModal()">Demo talep et</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="page-hero">
+    <div class="hero-glow"></div>
+    <div class="grid-fade"></div>
+    <div class="page-hero-inner reveal">
+      <span class="hero-badge">Endüstriyel Operasyonlar İçin</span>
+      <h1>Her Operasyonda Standartlığı ve Verimliliği Artırın</h1>
+      <p class="lead">Usulio, üretimden kaliteye, güvenlikten eğitime kadar tüm operasyonel süreçlerde dijital iş talimatlarıyla standardizasyon sağlar.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" onclick="openDemoModal()">Demo Talep Et</button>
+        <a class="btn btn-ghost btn-lg" href="urunler.html">Ürünü İncele</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEMLER -->
+  <section class="sec sec-alt">
+    <div class="wrap">
+      <div class="sec-head reveal" style="text-align:center;max-width:640px;margin-left:auto;margin-right:auto">
+        <span class="eyebrow">Sorun Tespiti</span>
+        <h2>Hangi Problemleri Çözüyoruz?</h2>
+        <p>Saha operasyonlarında karşılaşılan en yaygın 5 problemi dijital talimat yönetimiyle çözüme kavuşturuyoruz.</p>
+      </div>
+      <div class="prob-grid reveal">
+
+        <div class="prob-card">
+          <div class="prob-icon">📋</div>
+          <h3>Dağınık Talimat Yönetimi</h3>
+          <p>Kağıt, Excel ve farklı klasörlerde tutulan talimatları merkezi olarak yönetin. Herkes her zaman doğru versiyona ulaşsın.</p>
+        </div>
+
+        <div class="prob-card">
+          <div class="prob-icon">🔄</div>
+          <h3>Kontrolsüz Revizyonlar</h3>
+          <p>Tüm değişiklikleri versiyonlayın ve onay süreçleriyle yönetin. Eski talimatların kullanılması tarihe karışsın.</p>
+        </div>
+
+        <div class="prob-card">
+          <div class="prob-icon">🎓</div>
+          <h3>Eğitim Takip Zorlukları</h3>
+          <p>Çalışanların güncel talimatlara göre eğitim aldığından emin olun. Yetkinlik boşluklarını görün, önlem alın.</p>
+        </div>
+
+        <div class="prob-card">
+          <div class="prob-icon">⚠️</div>
+          <h3>Güvenlik Riskleri</h3>
+          <p>Güvenlik gerekliliklerini doğrudan talimatlara entegre edin. Risk tanımları ve PPE gereksinimleri gözden kaçmasın.</p>
+        </div>
+
+        <div class="prob-card">
+          <div class="prob-icon">🏭</div>
+          <h3>Operasyonel Tutarsızlıklar</h3>
+          <p>Tüm tesislerde aynı standartların uygulanmasını sağlayın. Operatörden operatöre değişen uygulamaları standartlaştırın.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ÇÖZÜM ALANLARI -->
+  <div id="kullanim-alanlari">
+
+    <!-- 1. Üretim Operasyonları -->
+    <section class="sol-section" id="uretim-operasyonlari">
+      <div class="wrap">
+        <div class="sol-split reveal">
+          <div class="sol-text">
+            <span class="sol-num">Çözüm 01</span>
+            <span class="eyebrow">Üretim Operasyonları</span>
+            <h2>Standart İş Yapış Şekilleri Oluşturun</h2>
+            <p class="lead">Üretim hattındaki her istasyona, her ürüne ve her operatöre özel dijital talimatlarla tutarsızlıkları ortadan kaldırın.</p>
+            <div class="sol-features">
+              <span class="sol-feat">İş istasyonu bazlı talimatlar</span>
+              <span class="sol-feat">Hat bazlı operasyonlar</span>
+              <span class="sol-feat">Ürün bazlı süreçler</span>
+              <span class="sol-feat">Görsel iş talimatları</span>
+            </div>
+            <a class="sol-cta" href="talimat-yonetimi.html">Talimat Yönetimini İncele <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="sol-screen">
+            <div class="sc-chrome">
+              <div class="sc-dots"><i></i><i></i><i></i></div>
+              <span class="sc-title">Hat A — İstasyon 3 — app.usulio.com</span>
+            </div>
+            <div class="sc-body">
+              <div class="sc-row">
+                <div class="sc-sidebar">
+                  <div class="sc-label">Hatlar</div>
+                  <div class="sc-sb-item sel">🏭 Hat A</div>
+                  <div class="sc-sb-item">🏭 Hat B</div>
+                  <div class="sc-sb-item">🏭 Hat C</div>
+                  <div style="height:10px"></div>
+                  <div class="sc-label">İstasyonlar</div>
+                  <div class="sc-sb-item">İst. 1</div>
+                  <div class="sc-sb-item">İst. 2</div>
+                  <div class="sc-sb-item sel">İst. 3</div>
+                </div>
+                <div class="sc-main">
+                  <div class="sc-label">Montaj Talimatı — Model X200</div>
+                  <div class="sc-step done"><span class="sc-snum">01</span><span class="sc-stxt">Parçaları hazırla</span><span class="sc-stag ok">✓ Tamam</span></div>
+                  <div class="sc-step active"><span class="sc-snum">02</span><span class="sc-stxt">Vidaları 4 Nm'de sık</span><span class="sc-stag blue">Aktif</span></div>
+                  <div class="sc-step"><span class="sc-snum">03</span><span class="sc-stxt">Kalite kontrolü yap</span><span class="sc-stag" style="color:var(--faint);border-color:var(--line)">Bekliyor</span></div>
+                  <div class="sc-step"><span class="sc-snum">04</span><span class="sc-stxt">Etiket yap & sevk et</span><span class="sc-stag" style="color:var(--faint);border-color:var(--line)">Bekliyor</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Kalite Yönetimi -->
+    <section class="sol-section sec-alt" id="kalite-yonetimi">
+      <div class="wrap">
+        <div class="sol-split rev reveal">
+          <div class="sol-text">
+            <span class="sol-num">Çözüm 02</span>
+            <span class="eyebrow">Kalite Yönetimi</span>
+            <h2>Kalite Standartlarını Süreçlere Yerleştirin</h2>
+            <p class="lead">Kalite kontrol adımlarını üretim talimatlarına entegre edin. SOP'ları dijitalleştirin, revizyon geçmişini tutun ve denetime her an hazır olun.</p>
+            <div class="sol-features">
+              <span class="sol-feat">Kalite kontrol adımları</span>
+              <span class="sol-feat">SOP yönetimi</span>
+              <span class="sol-feat">Revizyon takibi</span>
+              <span class="sol-feat">Denetime hazır kayıtlar</span>
+            </div>
+            <a class="sol-cta" href="revizyon-yonetimi.html">Revizyon Yönetimini İncele <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="sol-screen">
+            <div class="sc-chrome">
+              <div class="sc-dots"><i></i><i></i><i></i></div>
+              <span class="sc-title">Kalite Kontrol — SOP-QC-047 — app.usulio.com</span>
+            </div>
+            <div class="sc-body">
+              <div class="sc-label">Görsel Muayene Adımları</div>
+              <div class="sc-step done"><span class="sc-snum">01</span><span class="sc-stxt">Yüzey çiziklerini kontrol et</span><span class="sc-stag ok">Geçti</span></div>
+              <div class="sc-step done"><span class="sc-snum">02</span><span class="sc-stxt">Ölçü toleranslarını onayla</span><span class="sc-stag ok">Geçti</span></div>
+              <div class="sc-step active"><span class="sc-snum">03</span><span class="sc-stxt">Kaynak dikişlerini incele</span><span class="sc-stag warn">İnceleniyor</span></div>
+              <div class="sc-step"><span class="sc-snum">04</span><span class="sc-stxt">Son onay ver</span><span class="sc-stag" style="color:var(--faint);border-color:var(--line)">Bekliyor</span></div>
+              <div style="margin-top:8px">
+                <div class="sc-label">Revizyon Geçmişi</div>
+                <div class="sc-badge-row">
+                  <span class="sc-badge">v3.2 — Güncel</span>
+                  <span class="sc-badge">v3.1 — 14.05.2025</span>
+                  <span class="sc-badge">v3.0 — 02.01.2025</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. İSG -->
+    <section class="sol-section" id="isg-yonetimi">
+      <div class="wrap">
+        <div class="sol-split reveal">
+          <div class="sol-text">
+            <span class="sol-num">Çözüm 03</span>
+            <span class="eyebrow">İş Sağlığı ve Güvenliği</span>
+            <h2>Güvenliği Her Adıma Dahil Edin</h2>
+            <p class="lead">Risk tanımları, güvenlik ekipman gereksinimleri ve uyarılar doğrudan ilgili talimat adımında gösterilir. Güvenlik artık ayrı bir belge değil, sürecin içinde.</p>
+            <div class="sol-features">
+              <span class="sol-feat">Risk tanımları</span>
+              <span class="sol-feat">Güvenlik ekipmanları</span>
+              <span class="sol-feat">PPE gereksinimleri</span>
+              <span class="sol-feat">AR destekli uyarılar</span>
+            </div>
+            <a class="sol-cta" href="ar-talimatlar.html">AR Talimatları İncele <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="sol-screen">
+            <div class="sc-chrome">
+              <div class="sc-dots"><i></i><i></i><i></i></div>
+              <span class="sc-title">İSG Talimatı — Kazan Bakımı — app.usulio.com</span>
+            </div>
+            <div class="sc-body">
+              <div class="sc-step" style="background:rgba(255,176,46,.07);border-color:rgba(255,176,46,.3)">
+                <span style="font-size:14px">⚠️</span>
+                <span class="sc-stxt" style="color:#ffb02e;font-size:10px">Risk: Yüksek sıcaklık — Min. 30 dk bekleme zorunludur</span>
+              </div>
+              <div style="height:6px"></div>
+              <div class="sc-label">Zorunlu KKE</div>
+              <div class="sc-badge-row">
+                <span class="sc-badge">🧤 Isıya Dayanıklı Eldiven</span>
+                <span class="sc-badge">🥽 Yüz Siperi</span>
+                <span class="sc-badge">👷 Baret</span>
+                <span class="sc-badge">🦺 İş Yeleği</span>
+              </div>
+              <div style="height:8px"></div>
+              <div class="sc-step done"><span class="sc-snum">01</span><span class="sc-stxt">KKE'leri giy ve kontrol et</span><span class="sc-stag ok">✓</span></div>
+              <div class="sc-step active"><span class="sc-snum">02</span><span class="sc-stxt">Basınç düşüşünü doğrula</span><span class="sc-stag warn">Aktif</span></div>
+              <div class="sc-step"><span class="sc-snum">03</span><span class="sc-stxt">Kapağı güvenli aç</span><span class="sc-stag" style="color:var(--faint);border-color:var(--line)">Bekliyor</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Eğitim -->
+    <section class="sol-section sec-alt" id="calisan-egitimi">
+      <div class="wrap">
+        <div class="sol-split rev reveal">
+          <div class="sol-text">
+            <span class="sol-num">Çözüm 04</span>
+            <span class="eyebrow">Eğitim ve Yetkinlik Yönetimi</span>
+            <h2>Bilgiyi Çalışanlara Aktarın</h2>
+            <p class="lead">Talimatları doğrudan eğitim süreçleriyle ilişkilendirin. Kimin hangi talimatı ne zaman okuduğunu ve uyguladığını takip edin.</p>
+            <div class="sol-features">
+              <span class="sol-feat">Eğitim kayıtları</span>
+              <span class="sol-feat">Yetkinlik yönetimi</span>
+              <span class="sol-feat">Yeni çalışan eğitimleri</span>
+              <span class="sol-feat">Eğitim raporları</span>
+            </div>
+            <a class="sol-cta" href="egitim-yonetimi.html">Eğitim Yönetimini İncele <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="sol-screen">
+            <div class="sc-chrome">
+              <div class="sc-dots"><i></i><i></i><i></i></div>
+              <span class="sc-title">Eğitim Takibi — Montaj Ekibi — app.usulio.com</span>
+            </div>
+            <div class="sc-body">
+              <div class="sc-label">Ekip Yetkinlik Durumu</div>
+              <div class="sc-user-row">
+                <div class="sc-avatar">AK</div>
+                <div class="sc-uinfo"><div class="sc-uname">Ahmet K.</div><div class="sc-urole">Kıdemli Operatör</div></div>
+                <div class="sc-prog"><div class="sc-prog-fill" style="width:92%"></div></div>
+                <span style="font-size:10px;color:var(--accent);font-weight:600;flex-shrink:0">%92</span>
+              </div>
+              <div class="sc-user-row">
+                <div class="sc-avatar">SY</div>
+                <div class="sc-uinfo"><div class="sc-uname">Selin Y.</div><div class="sc-urole">Operatör</div></div>
+                <div class="sc-prog"><div class="sc-prog-fill" style="width:74%"></div></div>
+                <span style="font-size:10px;color:var(--accent);font-weight:600;flex-shrink:0">%74</span>
+              </div>
+              <div class="sc-user-row">
+                <div class="sc-avatar">MÖ</div>
+                <div class="sc-uinfo"><div class="sc-uname">Mert Ö.</div><div class="sc-urole">Yeni Çalışan</div></div>
+                <div class="sc-prog"><div class="sc-prog-fill" style="width:38%;background:#ffb02e"></div></div>
+                <span style="font-size:10px;color:#ffb02e;font-weight:600;flex-shrink:0">%38</span>
+              </div>
+              <div style="margin-top:8px">
+                <div class="sc-badge-row">
+                  <span class="sc-badge">12 talimat tamamlandı</span>
+                  <span class="sc-badge">3 eğitim bekliyor</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Bakım -->
+    <section class="sol-section" id="bakim-operasyonlari">
+      <div class="wrap">
+        <div class="sol-split reveal">
+          <div class="sol-text">
+            <span class="sol-num">Çözüm 05</span>
+            <span class="eyebrow">Bakım Operasyonları</span>
+            <h2>Teknik Bilgiyi Standartlaştırın</h2>
+            <p class="lead">Periyodik bakım prosedürlerini, ekipman bazlı talimatları ve arıza müdahale adımlarını tek platformda yönetin. Teknik servis ekiplerini etkin yönlendirin.</p>
+            <div class="sol-features">
+              <span class="sol-feat">Bakım prosedürleri</span>
+              <span class="sol-feat">Ekipman bazlı talimatlar</span>
+              <span class="sol-feat">Arıza müdahale adımları</span>
+              <span class="sol-feat">Kontrol listeleri</span>
+            </div>
+            <a class="sol-cta" href="urunler.html">Tüm Ürünleri İncele <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="sol-screen">
+            <div class="sc-chrome">
+              <div class="sc-dots"><i></i><i></i><i></i></div>
+              <span class="sc-title">Bakım — Kompresör #12 — app.usulio.com</span>
+            </div>
+            <div class="sc-body">
+              <div class="sc-label">Aylık Periyodik Bakım</div>
+              <div class="sc-step done"><span class="sc-snum">01</span><span class="sc-stxt">Yağ seviyesini kontrol et</span><span class="sc-stag ok">✓</span></div>
+              <div class="sc-step done"><span class="sc-snum">02</span><span class="sc-stxt">Filtre basıncını ölç</span><span class="sc-stag ok">✓</span></div>
+              <div class="sc-step active"><span class="sc-snum">03</span><span class="sc-stxt">Soğutucu sıvı yenile</span><span class="sc-stag warn">Devam ediyor</span></div>
+              <div class="sc-step"><span class="sc-snum">04</span><span class="sc-stxt">Titreşim ölçümü yap</span><span class="sc-stag" style="color:var(--faint);border-color:var(--line)">Bekliyor</span></div>
+              <div class="sc-step"><span class="sc-snum">05</span><span class="sc-stxt">Bakım kaydını onayla</span><span class="sc-stag" style="color:var(--faint);border-color:var(--line)">Bekliyor</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- SEKTÖRLER -->
+  <section class="sec sec-alt" id="sektorler">
+    <div class="wrap">
+      <div class="sec-head reveal" style="text-align:center;max-width:620px;margin-left:auto;margin-right:auto">
+        <span class="eyebrow">Sektörler</span>
+        <h2>Sektörünüze Özel Çözümler</h2>
+        <p>Usulio, endüstriyel operasyonların yoğun olduğu her sektörde sahaya alınmış, sektöre özgü gereksinimleri karşılayacak şekilde yapılandırılabilir.</p>
+      </div>
+      <div class="sector-grid">
+
+        <div class="sector-card reveal">
+          <div class="sector-card-icon">🏭</div>
+          <h4>Üretim</h4>
+          <p>Hat ve istasyon bazlı talimatlarla üretim tutarlılığını artırın. Model geçişlerini ve ürün varyantlarını kolayca yönetin.</p>
+        </div>
+
+        <div class="sector-card reveal">
+          <div class="sector-card-icon">⚡</div>
+          <h4>Enerji ve Dağıtım</h4>
+          <p>Saha operasyonları ve bakım prosedürlerini standartlaştırın. Kritik ekipman işlemlerinde güvenliği ön plana koyun.</p>
+        </div>
+
+        <div class="sector-card reveal">
+          <div class="sector-card-icon">🚗</div>
+          <h4>Otomotiv</h4>
+          <p>İstasyon bazlı montaj talimatları ve kalite kontrol prosedürleriyle sıfır hata üretim hedeflerine ulaşın.</p>
+        </div>
+
+        <div class="sector-card reveal">
+          <div class="sector-card-icon">🥤</div>
+          <h4>Gıda ve İçecek</h4>
+          <p>Hijyen prosedürleri ve gıda güvenliği standartlarını talimatlarla entegre edin. Denetim süreçlerini kolaylaştırın.</p>
+        </div>
+
+        <div class="sector-card reveal">
+          <div class="sector-card-icon">💊</div>
+          <h4>İlaç ve Kimya</h4>
+          <p>GMP ve regulatory gereksinimlere uyumlu standart operasyon prosedürleri oluşturun. Revizyon geçmişini eksiksiz kaydedin.</p>
+        </div>
+
+        <div class="sector-card reveal">
+          <div class="sector-card-icon">⚙️</div>
+          <h4>Metal ve Ağır Sanayi</h4>
+          <p>Ağır ekipman operasyonlarında güvenlik uyarılarını ve bakım adımlarını dijitalleştirin. Teknik personeli etkin yönlendirin.</p>
+        </div>
+
+        <div class="sector-card reveal">
+          <div class="sector-card-icon">🔌</div>
+          <h4>Elektronik Üretimi</h4>
+          <p>Hassas montaj ve test prosedürlerini görsel adımlarla dokümante edin. ESD ve kalite kontrol gereksinimlerini entegre edin.</p>
+        </div>
+
+        <div class="sector-card reveal">
+          <div class="sector-card-icon">📦</div>
+          <h4>Lojistik ve Depolama</h4>
+          <p>Depo operasyonları ve sevkiyat süreçlerini standartlaştırın. QR kod entegrasyonuyla saha erişimini hızlandırın.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-strip">
+    <div class="wrap">
+      <div class="cta-card reveal">
+        <div class="hero-glow"></div>
+        <h2>Sektörünüze Özel Demo Alın</h2>
+        <p>Kendi sürecinizi getirin, sektörünüze özgü kullanım senaryolarını birlikte inceleyelim. 30 dakikada canlı ortamda görün.</p>
+        <div class="cta-actions">
+          <button class="btn btn-primary btn-lg" onclick="openDemoModal()">Demo Talep Et</button>
+          <a class="btn btn-ghost btn-lg" href="mailto:info@usulio.com">Satış ekibiyle konuş</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2025 Usulio. Tüm hakları saklıdır.</p>
+  </div>
+</footer>
+
+<!-- DEMO MODAL -->
+<div class="modal-overlay" id="demoModal" onclick="closeDemoModalOutside(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div><h3>Demo Talep Et</h3><p>Formu doldurun, 24 saat içinde sizinle iletişime geçelim.</p></div>
+      <button class="modal-close" onclick="closeDemoModal()" aria-label="Kapat">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="demoRequestForm" onsubmit="handleDemoForm(event)">
+        <p class="form-section-label">İletişim Bilgileri</p>
+        <div class="form-row">
+          <div class="form-group"><label>Ad Soyad <span class="req">*</span></label><input type="text" placeholder="Ad Soyad" required></div>
+          <div class="form-group"><label>Kurumsal E-posta <span class="req">*</span></label><input type="email" placeholder="ad@sirket.com" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Telefon <span class="req">*</span></label><input type="tel" placeholder="+90 5xx xxx xx xx" required></div>
+          <div class="form-group"><label>Şirket Adı <span class="req">*</span></label><input type="text" placeholder="Şirket Adı" required></div>
+        </div>
+        <p class="form-section-label">Şirket Bilgileri</p>
+        <div class="form-row">
+          <div class="form-group"><label>Sektör <span class="req">*</span></label>
+            <select required><option value="" disabled selected>Seçiniz</option><option>Üretim</option><option>Enerji</option><option>Otomotiv</option><option>Gıda</option><option>İlaç</option><option>Lojistik</option><option>Diğer</option></select>
+          </div>
+          <div class="form-group"><label>Göreviniz <span class="req">*</span></label>
+            <select required><option value="" disabled selected>Seçiniz</option><option>Üretim Müdürü</option><option>Kalite Müdürü</option><option>İSG Uzmanı</option><option>Operasyon Müdürü</option><option>Bakım Müdürü</option><option>Genel Müdür</option><option>Diğer</option></select>
+          </div>
+        </div>
+        <p class="form-section-label">İhtiyaç Alanları</p>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox"><span>Dijital Talimat Yönetimi</span></label>
+          <label class="check-item"><input type="checkbox"><span>Revizyon Yönetimi</span></label>
+          <label class="check-item"><input type="checkbox"><span>Onay Süreçleri</span></label>
+          <label class="check-item"><input type="checkbox"><span>Eğitim Yönetimi</span></label>
+          <label class="check-item"><input type="checkbox"><span>Mobil Uygulama</span></label>
+          <label class="check-item"><input type="checkbox"><span>AR Destekli Talimatlar</span></label>
+        </div>
+        <p class="form-section-label">Ek Açıklama</p>
+        <div class="form-group"><textarea placeholder="Sektörünüzü ve ihtiyacınızı kısaca açıklayın..." rows="4"></textarea></div>
+        <button type="submit" class="btn-submit">🚀 Demo Talep Et</button>
+      </form>
+      <div class="modal-success" id="demoSuccess">
+        <div class="success-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M6 16l7 7L26 9" stroke="#3fd089" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Teşekkürler!</h3>
+        <p class="sub">Demo talebiniz alınmıştır. Uzman ekibimiz en kısa sürede sizinle iletişime geçecektir.</p>
+        <div class="calendly-divider">📅 Takviminiz uygunsa randevu seçebilirsiniz</div>
+        <a class="btn-calendly" href="https://calendly.com" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M8 2v4M16 2v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Takvimden Randevu Al
+        </a>
+        <span class="skip-link" onclick="closeDemoModal()">Şimdi değil, kapat</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.addEventListener('scroll',()=>{
+    document.getElementById('hdr').classList.toggle('scrolled',window.scrollY>10)
+  });
+
+  function toggleDropdown(){
+    const dd=document.getElementById('productDropdown');
+    const btn=dd.querySelector('.nav-dropdown-arrow');
+    const isOpen=dd.classList.toggle('open');
+    btn.setAttribute('aria-expanded',isOpen);
+  }
+  function toggleSolutions(){
+    const dd=document.getElementById('solutionsDropdown');
+    const btn=dd.querySelector('.nav-dropdown-arrow');
+    const isOpen=dd.classList.toggle('open');
+    btn.setAttribute('aria-expanded',isOpen);
+  }
+  document.addEventListener('click',function(e){
+    const dd=document.getElementById('productDropdown');
+    if(dd&&!dd.contains(e.target)){dd.classList.remove('open');dd.querySelector('.nav-dropdown-arrow').setAttribute('aria-expanded','false')}
+    const sd=document.getElementById('solutionsDropdown');
+    if(sd&&!sd.contains(e.target)){sd.classList.remove('open');sd.querySelector('.nav-dropdown-arrow').setAttribute('aria-expanded','false')}
+  });
+
+  function openDemoModal(){
+    document.getElementById('demoRequestForm').style.display='block';
+    document.getElementById('demoSuccess').classList.remove('show');
+    document.querySelector('.modal-head').style.display='flex';
+    document.getElementById('demoModal').classList.add('open');
+    document.body.style.overflow='hidden';
+  }
+  function closeDemoModal(){
+    document.getElementById('demoModal').classList.remove('open');
+    document.body.style.overflow='';
+  }
+  function closeDemoModalOutside(e){
+    if(e.target===document.getElementById('demoModal'))closeDemoModal();
+  }
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDemoModal()});
+  function handleDemoForm(e){
+    e.preventDefault();
+    e.target.style.display='none';
+    document.querySelector('.modal-head').style.display='none';
+    document.getElementById('demoSuccess').classList.add('show');
+    document.querySelector('.modal-box').scrollTop=0;
+    e.target.reset();
+  }
+
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target)}});
+  },{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
